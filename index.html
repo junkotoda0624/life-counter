@@ -192,8 +192,9 @@ function tick(){
  $('tick').textContent=`${fmt(d)}日 ${h}時間 ${String(mi).padStart(2,'0')}分 ${String(s).padStart(2,'0')}秒`;
 }
 const cv=$('cv');
-const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
-function col(n){probe.style.color=`var(${n})`;return getComputedStyle(probe).color}
+const PAL={light:{'--gold':'#b8893a','--or':'#e2701f','--gold2':'#e9d6ad','--soft':'#7a6a55'},dark:{'--gold':'#d9b26a','--or':'#ff9a4a','--gold2':'#4a3a22','--soft':'#bfae95'}};
+function isDark(){const t=document.documentElement.dataset.theme;if(t==='dark')return true;if(t==='light')return false;return matchMedia('(prefers-color-scheme: dark)').matches}
+function col(n){return PAL[isDark()?'dark':'light'][n]}
 function draw(){
  if(!st.tm)return;
  const W=cv.parentElement.clientWidth;if(!W)return;
