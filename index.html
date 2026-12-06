@@ -68,6 +68,11 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:44px}
 .q{margin-bottom:18px}
 .q label{font-size:16px;color:var(--ink);font-weight:500}
 .q label b{color:var(--gold);margin-right:.4em}
+.save{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:4px}
+.save button{font:inherit;font-size:16px;font-weight:700;color:#fff;background:var(--gold);border:0;border-radius:999px;padding:12px 28px;min-height:48px;cursor:pointer}
+.save button:active{transform:translateY(1px)}
+#svm{font-size:15px;color:var(--soft)}
+#svm.ok{color:var(--gold);font-weight:700}
 textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--gold2);border-radius:12px;padding:10px 12px;min-height:76px;resize:vertical}
 footer{text-align:center;font-size:14px;color:var(--soft)}
 footer b{color:var(--gold);font-family:"Shippori Mincho",serif;font-size:17px;display:block}
@@ -138,7 +143,8 @@ footer b{color:var(--gold);font-family:"Shippori Mincho",serif;font-size:17px;di
 <div class="q"><label for="q1"><b>一</b>残りの時間を、誰と過ごしたいですか</label><textarea id="q1"></textarea></div>
 <div class="q"><label for="q2"><b>二</b>「いつか」と先延ばしにしていることは、何ですか</label><textarea id="q2"></textarea></div>
 <div class="q"><label for="q3"><b>三</b>今日から、何をはじめますか</label><textarea id="q3"></textarea></div>
-<p class="note">書いた言葉は、お使いのスマホやパソコンの中にだけ残ります。</p>
+<div class="save"><button type="button" id="sv">書いた言葉を保存する</button><span id="svm" role="status"></span></div>
+<p class="note">保存すると、次にこのページを開いたときも、書いた言葉が残っています。言葉は、お使いのスマホやパソコンの中にだけ保存され、どこにも送られません。</p>
 </div></section>
 
 <footer class="band"><b>ジェイクリスタル</b>夙川　2006年7月7日より</footer>
@@ -217,7 +223,17 @@ function draw(){
 const ro=new ResizeObserver(draw);ro.observe(cv.parentElement);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-['q1','q2','q3'].forEach(k=>{const t=$(k);t.value=S.get(k)||'';t.addEventListener('input',()=>S.set(k,t.value))});
+const QS=['q1','q2','q3'],svm=$('svm');
+function msg(t,ok){svm.textContent=t;svm.className=ok?'ok':''}
+const st0=S.get('saved');
+QS.forEach(k=>{const t=$(k);t.value=S.get(k)||'';t.addEventListener('input',()=>msg('まだ保存されていません。',false))});
+if(st0)msg(`前回保存した言葉を表示しています（${st0}）`,false);
+$('sv').addEventListener('click',()=>{
+ let ok=true;try{QS.forEach(k=>localStorage.setItem('jc-'+k,$(k).value))}catch(e){ok=false}
+ if(!ok){msg('この画面では保存できませんでした。スクリーンショットで残してください。',false);return}
+ const n=new Date(),stamp=`${n.getMonth()+1}月${n.getDate()}日 ${n.getHours()}:${String(n.getMinutes()).padStart(2,'0')}`;
+ S.set('saved',stamp);msg(`保存しました（${stamp}）`,true);
+});
 setChips();calc();setInterval(tick,1000);
 let day=now0.getDate();setInterval(()=>{const n=new Date().getDate();if(n!==day){day=n;calc()}},60000);
 }
