@@ -121,7 +121,7 @@ footer b{color:var(--gold);font-family:"Shippori Mincho",serif;font-size:17px;di
 <section class="band" style="padding-top:0"><div class="wrap">
 <h2 class="sec">あと何回、めぐってくるでしょう</h2>
 <div class="times">
-<div class="t"><div class="n"><span id="c1">0</span><small>回</small></div><h3>桜を見られる春</h3><p>あと何回、満開の桜に会えるでしょう。</p></div>
+<div class="t"><div class="n"><span id="c1">0</span><small>回</small></div><h3>週に1回、好きなものを食べに行く</h3><p>あと何回、心ときめくひと皿に出会えるでしょう。</p></div>
 <div class="t"><div class="n"><span id="c2">0</span><small>回</small></div><h3>満月の夜</h3><p>月を見上げて、感謝を伝える夜。</p></div>
 <div class="t"><div class="n"><span id="c3">0</span><small>回</small></div><h3>七夕の日</h3><p>ジェイクリスタルが生まれた、願いの日。</p></div>
 </div>
@@ -179,8 +179,8 @@ function calc(){
  $('pb').style.width=pct.toFixed(1)+'%';
  $('pl').textContent=`${age}歳・生まれて${fmt(lived+1)}日目`;
  $('pr').textContent=`人生の${pct.toFixed(1)}%`;
- let sak=0,tan=0;for(let y=now.getFullYear();y<=end.getFullYear();y++){const s=new Date(y,3,1),t=new Date(y,6,7);if(s>now&&s<=end)sak++;if(t>now&&t<=end)tan++}
- $('c1').textContent=fmt(sak);$('c2').textContent=fmt(Math.floor(rem/29.530589));$('c3').textContent=fmt(tan);
+ let tan=0;for(let y=now.getFullYear();y<=end.getFullYear();y++){const t=new Date(y,6,7);if(t>now&&t<=end)tan++}
+ $('c1').textContent=fmt(Math.floor(rem/7));$('c2').textContent=fmt(Math.floor(rem/29.530589));$('c3').textContent=fmt(tan);
  $('sample').textContent=isSample?'いま表示しているのは見本の生年月日（1976年7月7日）です。ご自身の生年月日に変えてください。':'';
  $('fcap').textContent=`ひと粒が、ひと月。一段が3年、${life}歳までで${fmt(life*12)}粒です。`;
  tick();draw();
