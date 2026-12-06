@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ジェイクリスタル 人生カウンター</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, tender and quiet: a gift from the salon on its 20th anniversary
+   IDEA a crystal hourglass of months; each month of a life is one small stone
+   PICTURE the whole life as a field of tiny stones: lived ones gold, this month glowing orange, the rest clear
+   COLOUR white ground, champagne gold, one warm orange accent; night is warm brown-black with gold
+   TYPE Shippori Mincho for titles and the big number, Zen Kaku Gothic New for text
+   LAYOUT laptop: inputs and live count left, stone field right; phone: title, count, field, inputs, questions */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17120d);--ink:light-dark(#2b2116,#f3e9da);--soft:light-dark(#7a6a55,#bfae95);--gold:light-dark(#b8893a,#d9b26a);--gold2:light-dark(#e9d6ad,#4a3a22);--pale:light-dark(#fbf6ec,#211a12);--line:light-dark(#eadfca,#3a2e1f);--or:light-dark(#e2701f,#ff9a4a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Meiryo UI","Meiryo",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.band{background:linear-gradient(180deg,var(--pale),var(--bg));border-bottom:1px solid var(--line);padding-bottom:20px}
+.brand{color:var(--gold);font-weight:700;font-size:15px;margin:0}
+h1{font-family:"Shippori Mincho",serif;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.1;margin:.15em 0 .2em;letter-spacing:-.01em}
+.lead{color:var(--soft);margin:0;max-width:40em}
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,44px);align-items:start}
+.panel{background:var(--pale);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,2.4vw,28px)}
+.panel h2{font-family:"Shippori Mincho",serif;font-size:20px;margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--soft);margin:0 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--gold2);border-radius:10px;padding:10px 12px;min-height:44px}
+select:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--gold2);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
+#own{display:none;margin-top:10px}
+#own.on{display:flex}
+input[type=range]{width:100%;accent-color:var(--gold);min-height:44px}
+.note{font-size:13px;color:var(--soft);margin:12px 0 0}
+.count{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.count .k{font-size:15px;color:var(--soft);margin:0}
+.big{font-family:"Shippori Mincho",serif;font-size:clamp(48px,8vw,76px);line-height:1;color:var(--or);margin:6px 0 4px;white-space:nowrap}
+.big small{font-size:.36em;color:var(--ink);margin-left:.15em}
+#tick{font-variant-numeric:tabular-nums;font-size:18px;margin:0}
+.bar{height:10px;background:var(--gold2);border-radius:99px;overflow:hidden;margin:16px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--or));border-radius:99px}
+.barlab{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+.fieldbox{border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2vw,22px);background:var(--bg)}
+.fieldbox h2{font-family:"Shippori Mincho",serif;font-size:20px;margin:0 0 4px}
+.fieldbox p{margin:0 0 12px;font-size:14px;color:var(--soft)}
+.fig{position:relative;width:100%}
+.fig canvas{display:block;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin-top:12px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c);border:1px solid var(--b,var(--c))}
+.times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.t{border-top:2px solid var(--gold);padding-top:14px}
+.t .n{font-family:"Shippori Mincho",serif;font-size:clamp(36px,5vw,52px);line-height:1;color:var(--ink);white-space:nowrap}
+.t .n small{font-size:.4em;margin-left:.15em}
+.t h3{font-size:17px;margin:8px 0 2px}
+.t p{margin:0;font-size:14px;color:var(--soft)}
+.sec{font-family:"Shippori Mincho",serif;font-size:clamp(24px,3.4vw,32px);line-height:1.2;margin:0 0 18px}
+.msg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,44px);background:var(--pale);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.msg blockquote{margin:0;font-family:"Shippori Mincho",serif;font-size:clamp(26px,3.6vw,36px);line-height:1.4;color:var(--ink)}
+.msg .by{color:var(--gold);font-weight:700;margin:14px 0 0}
+.msg .body p{margin:0 0 1em}
+.q{margin-bottom:18px}
+.q label{font-size:16px;color:var(--ink);font-weight:500}
+.q label b{color:var(--gold);margin-right:.4em}
+textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--gold2);border-radius:12px;padding:10px 12px;min-height:76px;resize:vertical}
+footer{text-align:center;font-size:14px;color:var(--soft)}
+footer b{color:var(--gold);font-family:"Shippori Mincho",serif;font-size:17px;display:block}
+@media(max-width:860px){.main,.msg{grid-template-columns:minmax(0,1fr)}.fieldbox{order:-1}}
+@media(max-width:600px){.times{grid-template-columns:minmax(0,1fr)}.t{display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-items:center}.t .n{grid-row:span 2}.t h3{margin:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<p class="brand">ジェイクリスタル　20周年感謝祭</p>
+<h1>人生カウンター</h1>
+<p class="lead">生年月日を入れると、これまでの時間と、これからの時間の目安が見えてきます。ご自身の「今」を、静かに見つめるためのお道具です。</p>
+</div></header>
+
+<section class="band"><div class="wrap main">
+<div class="panel">
+<h2>あなたの生年月日</h2>
+<div class="row">
+<select id="y" aria-label="生まれた年"></select>
+<select id="m" aria-label="生まれた月"></select>
+<select id="d" aria-label="生まれた日"></select>
+</div>
+<label>寿命の目安</label>
+<div class="chips" id="life">
+<button type="button" data-v="87" aria-pressed="true">女性 87歳</button>
+<button type="button" data-v="81" aria-pressed="false">男性 81歳</button>
+<button type="button" data-v="100" aria-pressed="false">100歳</button>
+<button type="button" data-v="own" aria-pressed="false">自分で決める</button>
+</div>
+<div id="own" class="row"><input type="range" id="lr" min="60" max="110" value="90" aria-label="寿命の目安（歳）"><span id="lv">90歳</span></div>
+<p class="note" id="sample"></p>
+<p class="note">87歳・81歳は、厚生労働省「令和5年簡易生命表」の平均寿命（約87.1歳・約81.1歳）です。入力した生年月日は、どこにも送られません。</p>
+<div class="count">
+<p class="k">これからの時間　あと</p>
+<p class="big"><span id="rd">0</span><small>日</small></p>
+<p id="tick"></p>
+<div class="bar"><i id="pb"></i></div>
+<div class="barlab"><span id="pl"></span><span id="pr"></span></div>
+</div>
+</div>
+
+<div class="fieldbox">
+<h2>一生を、月ごとの石に</h2>
+<p id="fcap">ひと粒が、ひと月。一段が3年です。</p>
+<div class="fig"><canvas id="cv" role="img" aria-label="一生の月を並べた図"></canvas></div>
+<div class="legend"><span style="--c:var(--gold)">生きてきた月</span><span style="--c:var(--or)">今月</span><span style="--c:transparent;--b:var(--gold)">これからの月</span></div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2 class="sec">あと何回、めぐってくるでしょう</h2>
+<div class="times">
+<div class="t"><div class="n"><span id="c1">0</span><small>回</small></div><h3>桜を見られる春</h3><p>あと何回、満開の桜に会えるでしょう。</p></div>
+<div class="t"><div class="n"><span id="c2">0</span><small>回</small></div><h3>満月の夜</h3><p>月を見上げて、感謝を伝える夜。</p></div>
+<div class="t"><div class="n"><span id="c3">0</span><small>回</small></div><h3>七夕の日</h3><p>ジェイクリスタルが生まれた、願いの日。</p></div>
+</div>
+</div></section>
+
+<section class="band msg"><div>
+<blockquote>「いつか」は、<br>一生来ない。</blockquote>
+<p class="by">優羽麗妃より</p>
+</div>
+<div class="body">
+<p>命には限りがあります。そのことを、私は大切な友人から教わりました。</p>
+<p>数字を見て、怖くなる必要はありません。残された時間は、愛する人に「ありがとう」を伝え、心からやりたいことに使える、尊い贈りものです。</p>
+<p>よろしければ、三つの問いに、ご自身の言葉で答えてみてください。</p>
+<div class="q"><label for="q1"><b>一</b>残りの時間を、誰と過ごしたいですか</label><textarea id="q1"></textarea></div>
+<div class="q"><label for="q2"><b>二</b>「いつか」と先延ばしにしていることは、何ですか</label><textarea id="q2"></textarea></div>
+<div class="q"><label for="q3"><b>三</b>今日から、何をはじめますか</label><textarea id="q3"></textarea></div>
+<p class="note">書いた言葉は、お使いのスマホやパソコンの中にだけ残ります。</p>
+</div></section>
+
+<footer class="band"><b>ジェイクリスタル</b>夙川　2006年7月7日より</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={get(k){try{return localStorage.getItem('jc-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('jc-'+k,v)}catch(e){}}};
+const now0=new Date(),Y0=now0.getFullYear();
+const ys=$('y'),ms=$('m'),ds=$('d');
+let opt='';for(let y=Y0;y>=1925;y--)opt+=`<option value="${y}">${y}年</option>`;ys.innerHTML=opt;
+opt='';for(let m=1;m<=12;m++)opt+=`<option value="${m}">${m}月</option>`;ms.innerHTML=opt;
+function fillDays(){const keep=+ds.value||1;const n=new Date(+ys.value,+ms.value,0).getDate();let o='';for(let d=1;d<=n;d++)o+=`<option value="${d}">${d}日</option>`;ds.innerHTML=o;ds.value=Math.min(keep,n)}
+const saved=S.get('birth');let isSample=!saved;
+const b0=(saved||'1976-7-7').split('-').map(Number);
+ys.value=b0[0];ms.value=b0[1];fillDays();ds.value=b0[2];
+let life=+(S.get('life')||87);
+const chips=[...document.querySelectorAll('#life button')];
+function setChips(){let hit=false;chips.forEach(c=>{const on=c.dataset.v==String(life)&&!ownMode;if(on)hit=true;c.setAttribute('aria-pressed',on)});if(!hit){ownMode=true;chips[3].setAttribute('aria-pressed','true')}$('own').classList.toggle('on',ownMode);$('lr').value=life;$('lv').textContent=life+'歳'}
+let ownMode=![87,81,100].includes(life);
+chips.forEach(c=>c.addEventListener('click',()=>{if(c.dataset.v==='own'){ownMode=true;life=+$('lr').value}else{ownMode=false;life=+c.dataset.v}S.set('life',life);setChips();calc()}));
+$('lr').addEventListener('input',()=>{life=+$('lr').value;S.set('life',life);setChips();calc()});
+[ys,ms].forEach(e=>e.addEventListener('change',()=>{fillDays();changed()}));
+ds.addEventListener('change',changed);
+function changed(){isSample=false;S.set('birth',`${ys.value}-${ms.value}-${ds.value}`);calc()}
+const fmt=n=>n.toLocaleString('ja-JP');
+let st={};
+function calc(){
+ const by=+ys.value,bm=+ms.value-1,bd=+ds.value,now=new Date();
+ const birth=new Date(by,bm,bd),end=new Date(by+life,bm,bd);
+ const lived=Math.floor((now-birth)/864e5);
+ let age=now.getFullYear()-by;if(now.getMonth()<bm||(now.getMonth()==bm&&now.getDate()<bd))age--;
+ let lm=(now.getFullYear()-by)*12+(now.getMonth()-bm);if(now.getDate()<bd)lm--;
+ st={birth,end,lived,age,lm,tm:life*12};
+ const rem=Math.max(0,Math.floor((end-now)/864e5));
+ $('rd').textContent=fmt(rem);
+ const pct=Math.min(100,Math.max(0,(now-birth)/(end-birth)*100));
+ $('pb').style.width=pct.toFixed(1)+'%';
+ $('pl').textContent=`${age}歳・生まれて${fmt(lived+1)}日目`;
+ $('pr').textContent=`人生の${pct.toFixed(1)}%`;
+ let sak=0,tan=0;for(let y=now.getFullYear();y<=end.getFullYear();y++){const s=new Date(y,3,1),t=new Date(y,6,7);if(s>now&&s<=end)sak++;if(t>now&&t<=end)tan++}
+ $('c1').textContent=fmt(sak);$('c2').textContent=fmt(Math.floor(rem/29.530589));$('c3').textContent=fmt(tan);
+ $('sample').textContent=isSample?'いま表示しているのは見本の生年月日（1976年7月7日）です。ご自身の生年月日に変えてください。':'';
+ $('fcap').textContent=`ひと粒が、ひと月。一段が3年、${life}歳までで${fmt(life*12)}粒です。`;
+ tick();draw();
+}
+function tick(){
+ if(!st.end)return;let ms=st.end-new Date();
+ if(ms<=0){$('tick').textContent='目安の年齢を超えた毎日は、すべてが贈りものです。';return}
+ const d=Math.floor(ms/864e5);ms-=d*864e5;const h=Math.floor(ms/36e5);ms-=h*36e5;const mi=Math.floor(ms/6e4);const s=Math.floor((ms-mi*6e4)/1e3);
+ $('tick').textContent=`${fmt(d)}日 ${h}時間 ${String(mi).padStart(2,'0')}分 ${String(s).padStart(2,'0')}秒`;
+}
+const cv=$('cv');
+const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
+function col(n){probe.style.color=`var(${n})`;return getComputedStyle(probe).color}
+function draw(){
+ if(!st.tm)return;
+ const W=cv.parentElement.clientWidth;if(!W)return;
+ const per=36,rows=Math.ceil(st.tm/per),lab=W<480?26:34;
+ const g=W<480?1.5:2.4,cell=(W-lab-g*(per-1))/per,H=Math.ceil(rows*(cell+g)+cell);
+ const dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
+ const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+ const gold=col('--gold'),or=col('--or'),gold2=col('--gold2'),soft=col('--soft');
+ c.font=`${W<480?10:12}px "Zen Kaku Gothic New",sans-serif`;c.textBaseline='middle';c.fillStyle=soft;
+ const r=Math.max(1,cell*.28);
+ for(let i=0;i<st.tm;i++){
+  const row=Math.floor(i/per),k=i%per,x=lab+k*(cell+g),y=row*(cell+g);
+  if(k===0&&row%((W<480)?5:(rows>30?3:2))===0){c.fillStyle=soft;c.fillText(row*3+'歳',0,y+cell/2)}
+  c.beginPath();c.roundRect?c.roundRect(x,y,cell,cell,r):c.rect(x,y,cell,cell);
+  if(i<st.lm){c.fillStyle=gold;c.fill()}
+  else if(i===st.lm){c.fillStyle=or;c.fill();c.lineWidth=2;c.strokeStyle=or;c.stroke()}
+  else{c.lineWidth=1;c.strokeStyle=gold2;c.stroke()}
+ }
+}
+const ro=new ResizeObserver(draw);ro.observe(cv.parentElement);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+['q1','q2','q3'].forEach(k=>{const t=$(k);t.value=S.get(k)||'';t.addEventListener('input',()=>S.set(k,t.value))});
+setChips();calc();setInterval(tick,1000);
+let day=now0.getDate();setInterval(()=>{const n=new Date().getDate();if(n!==day){day=n;calc()}},60000);
+}
+</script>
+</body>
+</html>
